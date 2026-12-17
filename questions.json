@@ -1,0 +1,38 @@
+{
+  "Matematika": [
+    {
+      "question": "12 × 8 nechaga teng?",
+      "options": ["84", "96", "108", "86"],
+      "answer": 1
+    },
+    {
+      "question": "Uchburchak ichki burchaklari yig'indisi necha gradus?",
+      "options": ["90°", "180°", "270°", "360°"],
+      "answer": 1
+    }
+  ],
+  "Ona tili": [
+    {
+      "question": "\"Kitoblar\" so'zidagi ko'plik qo'shimchasi qaysi?",
+      "options": ["-chi", "-lar", "-ning", "-ga"],
+      "answer": 1
+    },
+    {
+      "question": "Gapning bosh bo'laklari qaysilar?",
+      "options": ["Ega va kesim", "Aniqlovchi va hol", "To'ldiruvchi va aniqlovchi", "Hol va kesim"],
+      "answer": 0
+    }
+  ],
+  "Tarix": [
+    {
+      "question": "Amir Temur qaysi yilda tug'ilgan?",
+      "options": ["1336-yil", "1405-yil", "1280-yil", "1370-yil"],
+      "answer": 0
+    },
+    {
+      "question": "O'zbekiston mustaqilligi qachon e'lon qilingan?",
+      "options": ["1990-yil 20-iyun", "1991-yil 31-avgust", "1992-yil 8-dekabr", "1991-yil 1-sentabr"],
+      "answer": 1
+    }
+  ]
+}
