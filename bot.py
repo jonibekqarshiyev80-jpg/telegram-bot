@@ -5,6 +5,8 @@ import os
 from pathlib import Path
 
 from aiogram import Bot, Dispatcher, F
+from aiogram.client.session.aiohttp import AiohttpSession
+from aiogram.exceptions import TelegramNetworkError
 from aiogram.filters import CommandStart
 from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from dotenv import load_dotenv
@@ -195,9 +197,29 @@ async def main() -> None:
     if not token:
         raise RuntimeError("BOT_TOKEN topilmadi. .env fayliga Telegram bot tokenini kiriting.")
 
-    bot = Bot(token=token)
+    proxy = next(
+        (
+            os.getenv(name)
+            for name in ("HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy")
+            if os.getenv(name)
+        ),
+        None,
+    )
+    bot = Bot(token=token, session=AiohttpSession(proxy=proxy))
+    retry_delay = 1
     try:
-        await dp.start_polling(bot)
+        while True:
+            try:
+                await dp.start_polling(bot)
+                break
+            except TelegramNetworkError as error:
+                logger.warning(
+                    "Telegram ulanishi xatosi (%s). %s soniyadan keyin qayta urinaman.",
+                    type(error).__name__,
+                    retry_delay,
+                )
+                await asyncio.sleep(retry_delay)
+                retry_delay = min(retry_delay * 2, 60)
     finally:
         await bot.session.close()
 

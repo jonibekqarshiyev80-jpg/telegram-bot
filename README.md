@@ -15,6 +15,8 @@ Bot foydalanuvchiga fan tanlash, variantlardan javob berish va yakuniy natijani 
    python bot.py
    ```
 
+Server `curl` orqali internetga proxy bilan chiqsa, bot ham `HTTPS_PROXY` yoki `https_proxy` muhit o'zgaruvchisini ishlatadi. Proxy sozlamasi hosting tomonidan berilmagan bo'lsa, provayderdan Telegram API uchun tashqi HTTPS ulanish/proxy ma'lumotlarini so'rang.
+
 ## Savollarni o'zgartirish
 
 `questions.json` faylida fan nomlarini va savollarni tahrirlang. Har savolda `question`, `options` va `answer` bo'lishi kerak. `answer` — to'g'ri javobning `options` ichidagi 0 dan boshlanadigan tartib raqami.
