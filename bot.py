@@ -163,8 +163,8 @@ async def answer_question(callback: CallbackQuery) -> None:
         )
         sessions.pop(callback.from_user.id, None)
     else:
-        await callback.answer()
-        await callback.message.edit_text(feedback)
+        await callback.answer(feedback)
+        await callback.message.delete()
         await show_question(callback.message, callback.from_user.id)
 
 
