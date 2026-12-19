@@ -74,7 +74,7 @@ def subjects_keyboard() -> ReplyKeyboardMarkup:
     )
 
 
-async def show_question(target: Message, user_id: int) -> None:
+def question_view(user_id: int) -> tuple[str, InlineKeyboardMarkup]:
     session = sessions[user_id]
     questions = SUBJECTS[session["subject"]]
     question_index = session["question_index"]
@@ -89,11 +89,16 @@ async def show_question(target: Message, user_id: int) -> None:
         for option_index, option in enumerate(question["options"])
     ]
     keyboard = InlineKeyboardMarkup(inline_keyboard=options)
-    await target.answer(
+    text = (
         f"📚 {session['subject']} — savol {question_index + 1}/{len(questions)}\n\n"
-        f"{question['question']}",
-        reply_markup=keyboard,
+        f"{question['question']}"
     )
+    return text, keyboard
+
+
+async def show_question(target: Message, user_id: int) -> None:
+    text, keyboard = question_view(user_id)
+    await target.answer(text, reply_markup=keyboard)
 
 
 @dp.message(CommandStart())
@@ -112,7 +117,6 @@ async def choose_subject(message: Message) -> None:
         "question_index": 0,
         "score": 0,
     }
-    await message.answer(f"{subject} testi boshlandi!")
     await show_question(message, message.from_user.id)
 
 
@@ -164,8 +168,8 @@ async def answer_question(callback: CallbackQuery) -> None:
         sessions.pop(callback.from_user.id, None)
     else:
         await callback.answer(feedback)
-        await callback.message.delete()
-        await show_question(callback.message, callback.from_user.id)
+        next_question, keyboard = question_view(callback.from_user.id)
+        await callback.message.edit_text(next_question, reply_markup=keyboard)
 
 
 async def main() -> None:
