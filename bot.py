@@ -8,7 +8,14 @@ from aiogram import Bot, Dispatcher, F
 from aiogram.client.session.aiohttp import AiohttpSession
 from aiogram.exceptions import TelegramNetworkError
 from aiogram.filters import CommandStart
-from aiogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    KeyboardButton,
+    Message,
+    ReplyKeyboardMarkup,
+)
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -48,14 +55,23 @@ def load_questions() -> dict[str, list[dict]]:
 SUBJECTS = load_questions()
 dp = Dispatcher()
 sessions: dict[int, dict] = {}
+SUBJECT_BUTTONS = {
+    "📐 Matematika": "Matematika",
+    "📜 Tarix": "Tarix",
+    "📖 Ona tili": "Ona tili",
+}
 
 
-def subjects_keyboard() -> InlineKeyboardMarkup:
-    buttons = [
-        [InlineKeyboardButton(text=subject, callback_data=f"subject:{index}")]
-        for index, subject in enumerate(SUBJECTS)
-    ]
-    return InlineKeyboardMarkup(inline_keyboard=buttons)
+def subjects_keyboard() -> ReplyKeyboardMarkup:
+    return ReplyKeyboardMarkup(
+        keyboard=[
+            [KeyboardButton(text=button_text)]
+            for button_text in SUBJECT_BUTTONS
+        ],
+        resize_keyboard=True,
+        is_persistent=True,
+        input_field_placeholder="Fan tanlang",
+    )
 
 
 async def show_question(target: Message, user_id: int) -> None:
@@ -83,29 +99,21 @@ async def show_question(target: Message, user_id: int) -> None:
 @dp.message(CommandStart())
 async def start(message: Message) -> None:
     await message.answer(
-        "Assalomu alaykum! Fanlardan birini tanlang va testni boshlang:",
+        "Assalomu alaykum! Pastdagi menyudan fan tanlang:",
         reply_markup=subjects_keyboard(),
     )
 
 
-@dp.callback_query(F.data.startswith("subject:"))
-async def choose_subject(callback: CallbackQuery) -> None:
-    try:
-        subject_index = int(callback.data.split(":", maxsplit=1)[1])
-        if not 0 <= subject_index < len(SUBJECTS):
-            raise IndexError
-        subject = list(SUBJECTS)[subject_index]
-    except (ValueError, IndexError):
-        await callback.answer("Bu fan topilmadi. /start orqali qayta urinib ko'ring.", show_alert=True)
-        return
-
-    sessions[callback.from_user.id] = {
+@dp.message(F.text.in_(SUBJECT_BUTTONS))
+async def choose_subject(message: Message) -> None:
+    subject = SUBJECT_BUTTONS[message.text]
+    sessions[message.from_user.id] = {
         "subject": subject,
         "question_index": 0,
         "score": 0,
     }
-    await callback.answer()
-    await show_question(callback.message, callback.from_user.id)
+    await message.answer(f"{subject} testi boshlandi!")
+    await show_question(message, message.from_user.id)
 
 
 @dp.callback_query(F.data.startswith("answer:"))
@@ -143,53 +151,21 @@ async def answer_question(callback: CallbackQuery) -> None:
     session["question_index"] += 1
     questions = SUBJECTS[session["subject"]]
     if session["question_index"] == len(questions):
-        keyboard = InlineKeyboardMarkup(
-            inline_keyboard=[
-                [InlineKeyboardButton(text="🔁 Yana test ishlash", callback_data="restart")],
-                [InlineKeyboardButton(text="📚 Boshqa fan tanlash", callback_data="subjects")],
-            ]
-        )
         result = (
             f"{feedback}\n\nTest yakunlandi!\n"
             f"Natija: {session['score']}/{len(questions)}"
         )
-    else:
-        keyboard = InlineKeyboardMarkup(
-            inline_keyboard=[
-                [InlineKeyboardButton(text="Keyingi savol ➡️", callback_data="next")]
-            ]
-        )
-        result = feedback
-
-    await callback.answer()
-    await callback.message.edit_text(result, reply_markup=keyboard)
-
-
-@dp.callback_query(F.data == "next")
-async def next_question(callback: CallbackQuery) -> None:
-    session = sessions.get(callback.from_user.id)
-    if session is None:
-        await callback.answer("Testni boshlash uchun /start bosing.", show_alert=True)
-        return
-    await callback.answer()
-    await show_question(callback.message, callback.from_user.id)
-
-
-@dp.callback_query(F.data.in_({"restart", "subjects"}))
-async def restart_or_choose_subject(callback: CallbackQuery) -> None:
-    session = sessions.get(callback.from_user.id)
-    if callback.data == "restart" and session is not None:
-        session.update(question_index=0, score=0)
         await callback.answer()
+        await callback.message.edit_text(result)
+        await callback.message.answer(
+            "Yangi test boshlash uchun pastdagi menyudan fan tanlang:",
+            reply_markup=subjects_keyboard(),
+        )
+        sessions.pop(callback.from_user.id, None)
+    else:
+        await callback.answer()
+        await callback.message.edit_text(feedback)
         await show_question(callback.message, callback.from_user.id)
-        return
-
-    sessions.pop(callback.from_user.id, None)
-    await callback.answer()
-    await callback.message.answer(
-        "Fanlardan birini tanlang:",
-        reply_markup=subjects_keyboard(),
-    )
 
 
 async def main() -> None:

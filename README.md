@@ -1,6 +1,6 @@
 # Fanlar bo'yicha Telegram test bot
 
-Bot foydalanuvchiga fan tanlash, variantlardan javob berish va yakuniy natijani ko'rish imkonini beradi. Namunada matematika, ona tili va tarix fanlari bor.
+Bot foydalanuvchiga fan tanlash, variantlardan javob berish va yakuniy natijani ko'rish imkonini beradi. Namunada matematika, ona tili va tarix fanlari bor. Fan tanlash tugmalari Telegram yozish maydoni ostidagi menyuda ko'rinadi; test tugagach menyu yana ko'rsatiladi.
 
 ## Ishga tushirish
 
